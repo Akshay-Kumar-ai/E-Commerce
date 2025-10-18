@@ -4,13 +4,12 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { Base_Url } from "../constants";
-// import { toggleDarkMode } from "../store/darkModeSlice";
 import {
   setAllProducts,
   setCategoryProducts,
   setSelectedCategory,
 } from "../store/productsSlice";
-import { logoutUser } from "../store/userSlice"; // 👈 make sure you have this
+import { logoutUser } from "../store/userSlice";
 
 export default function NavBar() {
   const darkMode = useSelector((state) => state.darkMode.value);
@@ -21,7 +20,7 @@ export default function NavBar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
 
-  // 🔹 Fetch all products once
+  // 🔹 Fetch all products on mount and select "all" category
   useEffect(() => {
     const fetchProducts = async () => {
       try {
@@ -39,8 +38,10 @@ export default function NavBar() {
           ),
           kids: allProducts.filter((p) => p.category?.toLowerCase() === "kids"),
         };
+        dispatch(setCategoryProducts(categoryObj));
 
-        dispatch(setCategoryProducts(categoryObj)); // ✅ pass entire object
+        // Default category to "all" on load
+        dispatch(setSelectedCategory("all"));
       } catch (err) {
         console.error("Failed to fetch products:", err);
       }
@@ -53,7 +54,7 @@ export default function NavBar() {
   const handleCategoryClick = (category) => {
     dispatch(setSelectedCategory(category));
     navigate("/"); // redirect to products page
-    setMobileMenuOpen(false); // close mobile menu if open
+    setMobileMenuOpen(false);
   };
 
   // 🔹 Category button classes
@@ -122,16 +123,6 @@ export default function NavBar() {
 
           {/* Right Section */}
           <div className="flex items-center space-x-4">
-            {/* <button
-              onClick={() => dispatch(toggleDarkMode())}
-              className={`p-2 rounded-full transition ${
-                darkMode
-                  ? "bg-white/10 hover:bg-white/20"
-                  : "bg-black/10 hover:bg-black/20"
-              }`}
-            >
-              {darkMode ? "🌞" : "🌙"}
-            </button> */}
             <Link to="/cart">
               <ShoppingCartOutlinedIcon className="text-black-500" />
             </Link>
