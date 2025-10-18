@@ -16,7 +16,7 @@ export default function App() {
   const darkMode = useSelector((state) => state.darkMode.value);
 
   return (
-    <Router>
+    // <Router>
       <div className={`flex flex-col min-h-screen ${darkMode ? "dark" : ""}`}>
         <Navbar />
 
@@ -36,6 +36,6 @@ export default function App() {
 
         <Footer />
       </div>
-    </Router>
+    // </Router>
   );
 }
