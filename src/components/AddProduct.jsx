@@ -1,5 +1,6 @@
+import axios from "axios";
 import { useState } from "react";
-// import all_product from "../assets/Frontend_Assets/all_product";
+import { Base_Url } from "../constants";
 import ProductCard from "./ProductCard";
 const AddProduct = () => {
   const [formData, setFormData] = useState({
@@ -8,7 +9,6 @@ const AddProduct = () => {
     description: "",
     category: "",
     image: "",
-    rating: 0,
   });
 
   const [variants, setVariants] = useState([
@@ -33,16 +33,45 @@ const AddProduct = () => {
     setVariants(variants.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    const productToSubmit = { ...formData, variants };
-    console.log("Product submitted:", productToSubmit);
-    // submit to backend here
-  };
 
+    // convert variants array to map-like object
+    const variantsMap = {};
+    variants.forEach((v) => {
+      if (v.size) {
+        variantsMap[v.size] = {
+          price: Number(v.price),
+          old_price: Number(v.oldPrice),
+          stock: Number(v.stock),
+        };
+      }
+    });
+
+    const productToSubmit = {
+      name: formData.name,
+      brand: formData.brand,
+      description: formData.description,
+      category: formData.category,
+      photoUrl: formData.image,
+      rating: 4.5,
+      variants: variantsMap,
+    };
+
+    try {
+      const res = await axios.post(`${Base_Url}/addproducts`, productToSubmit);
+      alert("✅ Product added successfully!");
+      console.log(res.data);
+    } catch (err) {
+      console.error(
+        "❌ Error adding product:",
+        err.response?.data || err.message
+      );
+    }
+  };
   // Prepare the preview object for ProductCard
   const previewData = {
-    image: formData.image,
+    photoUrl: formData.image,
     brand: formData.brand || "Brand Name",
     name: formData.name || "Product Name",
     rating: formData.rating || 0,
@@ -104,16 +133,6 @@ const AddProduct = () => {
               value={formData.image}
               onChange={(e) => handleFormChange("image", e.target.value)}
               required
-            />
-            <input
-              type="number"
-              step="0.1"
-              min="0"
-              max="5"
-              placeholder="Rating (0 - 5)"
-              className="w-full border border-pink-300 focus:ring-2 focus:ring-pink-400 p-2 rounded-md"
-              value={formData.rating}
-              onChange={(e) => handleFormChange("rating", e.target.value)}
             />
 
             {/* Dynamic Variants Section */}
@@ -201,7 +220,7 @@ const AddProduct = () => {
           </h1>
 
           <div className="rounded-2xl">
-            <ProductCard detail={previewData} isPreveiw={true} />
+            <ProductCard detail={previewData} isPreview={true} />
             {/* <ProductCard detail={all_product[0]} /> */}
           </div>
         </div>

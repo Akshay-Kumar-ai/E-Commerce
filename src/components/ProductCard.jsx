@@ -1,7 +1,7 @@
-import { Link } from "react-router-dom";
 import StarIcon from "@mui/icons-material/Star";
+import { Link } from "react-router-dom";
 
-const ProductCard = ({ detail, isPreveiw }) => {
+const ProductCard = ({ detail, isPreview }) => {
   const details = detail;
   const image = details?.photoUrl;
   const brand = details?.brand;
@@ -12,7 +12,7 @@ const ProductCard = ({ detail, isPreveiw }) => {
   const discountedPercentage = Math.floor(100 - (price / old_price) * 100);
 
   return (
-    <div className={isPreveiw ? "p-1.5 bg-white" : "w-1/4 p-1.5 bg-white"}>
+    <div className={isPreview ? "p-1.5 bg-white" : "w-1/4 p-1.5 bg-white"}>
       <Link
         to={`/product/${details._id}`}
         state={{ product: details }} // 👈 pass full detail here
